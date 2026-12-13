@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* One theme file. Each theme sets its colours (day and night), text colours, fonts and corner shape,
+   so choosing a theme changes everything together. Components use only these names. */
+:root {
+  color-scheme: light;
+  --bg: #e3eaf5;
+  --card: #f2f6fc;
+  --raised: #fbfdff;
+  --text: #0f1e3d;
+  --muted: #475877;
+  --line: #c3d1e6;
+  --brand: #1d4ed8;
+  --brand-text: #ffffff;
+  --brand-soft: #dbe7fd;
+  --accent: #1d4ed8;
+  --good: #166534;
+  --warn: #92400e;
+  --bad: #b91c1c;
+  --heading: #14306e;
+  --font-body: "Inter Variable", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
+  --font-heading: "Inter Variable", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --card: #1b2438;
+  --raised: #243049;
+  --text: #eaf1ff;
+  --muted: #aebcda;
+  --line: #364563;
+  --brand: #60a5fa;
+  --brand-text: #0b1730;
+  --brand-soft: #1e3a6e;
+  --accent: #60a5fa;
+  --good: #86efac;
+  --warn: #fcd34d;
+  --bad: #fca5a5;
+  --heading: #cfe0ff;
+}
+:root[data-accent='navy'] {
+  color-scheme: light;
+  --bg: #e8eaef;
+  --card: #f5f6f9;
+  --raised: #fefefe;
+  --text: #14202f;
+  --muted: #4d586b;
+  --line: #cbd0da;
+  --brand: #1e3a5f;
+  --brand-text: #ffffff;
+  --brand-soft: #f3e9d3;
+  --accent: #b7791f;
+  --good: #166534;
+  --warn: #92400e;
+  --bad: #b91c1c;
+  --heading: #1e3a5f;
+  --font-body: "Source Sans 3 Variable", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
+  --font-heading: "Source Serif 4 Variable", Georgia, "Noto Sans Telugu", "Nirmala UI", serif;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+}
+.dark[data-accent='navy'] {
+  color-scheme: dark;
+  --bg: #0d1420;
+  --card: #172133;
+  --raised: #202c42;
+  --text: #f2ede2;
+  --muted: #c0bcae;
+  --line: #34425c;
+  --brand: #7ba7d9;
+  --brand-text: #0b1424;
+  --brand-soft: #3d3320;
+  --accent: #e0b354;
+  --good: #86efac;
+  --warn: #fcd34d;
+  --bad: #fca5a5;
+  --heading: #f0d59a;
+}
+:root[data-accent='indigo'] {
+  color-scheme: light;
+  --bg: #e9e8f6;
+  --card: #f6f5fd;
+  --raised: #fdfdff;
+  --text: #1e1b4b;
+  --muted: #55527a;
+  --line: #cecbea;
+  --brand: #4338ca;
+  --brand-text: #ffffff;
+  --brand-soft: #e0defb;
+  --accent: #4338ca;
+  --good: #166534;
+  --warn: #92400e;
+  --bad: #b91c1c;
+  --heading: #3730a3;
+  --font-body: "Nunito Variable", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
+  --font-heading: "Nunito Variable", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+}
+.dark[data-accent='indigo'] {
+  color-scheme: dark;
+  --bg: #121129;
+  --card: #1d1c3a;
+  --raised: #27264c;
+  --text: #eeedff;
+  --muted: #bab8e0;
+  --line: #3b3a68;
+  --brand: #818cf8;
+  --brand-text: #12103a;
+  --brand-soft: #312e72;
+  --accent: #818cf8;
+  --good: #86efac;
+  --warn: #fcd34d;
+  --bad: #fca5a5;
+  --heading: #c7d2fe;
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-accent: var(--accent);
+  --color-heading: var(--heading);
+}
+
+/* Font size follows the screen width and the user's own text size setting */
+html { font-size: 100%; }
+@media (min-width: 640px) { html { font-size: clamp(87.5%, calc(0.5rem + 0.5vw), 100%); } }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+/* Source Sans runs small, so it is evened up with the other themes */
+:root[data-accent='navy'] body { font-size-adjust: 0.52; }
+@layer base {
+  h1, h2, h3, legend, thead th { font-family: var(--font-heading); color: var(--heading); }
+}
+
+@layer components {
+  .btn, .btn-primary, .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-raised px-4 min-h-11 sm:min-h-9 text-sm font-semibold cursor-pointer transition hover:brightness-95 disabled:opacity-50 disabled:cursor-default; }
+  .btn-primary { @apply border-transparent bg-brand text-brand-text; }
+  .btn-danger { @apply text-bad; }
+  .card { @apply rounded-2xl border border-line bg-card p-4 shadow-sm; }
+  .input { @apply w-full rounded-xl border border-line bg-raised px-3 min-h-11 sm:min-h-9 text-base sm:text-sm text-text outline-none focus:ring-2 focus:ring-brand; }
+  .input-error { @apply border-bad ring-1 ring-bad; }
+  .money { @apply tabular-nums whitespace-nowrap; }
+}
+
+/* On phones each table row becomes a card, with the column name beside the value */
+@media screen and (max-width: 639px) {
+  table.stack thead { display: none; }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack tr { margin-bottom: 0.75rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); padding: 0.5rem 0.75rem; }
+  table.stack td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: 0.3rem 0; text-align: right; }
+  table.stack td::before { content: attr(data-label); color: var(--muted); text-align: left; flex: none; }
+  table.stack td:empty { display: none; }
+}
+
+.markdown h1 { @apply text-2xl font-bold mb-3; }
+.markdown h2 { @apply text-xl font-bold mt-6 mb-2 border-b border-line pb-1; }
+.markdown h3 { @apply text-base font-bold mt-4 mb-1; }
+.markdown p, .markdown li { @apply leading-relaxed; }
+.markdown p { @apply my-2; }
+.markdown ul { @apply list-disc pl-5 my-2; }
+.markdown ol { @apply list-decimal pl-5 my-2; }
+.markdown table { @apply my-3 w-full border-collapse text-sm; }
+.markdown th, .markdown td { @apply border border-line px-2 py-1 text-left align-top; }
+.markdown th { @apply bg-raised; }
+.markdown h1, .markdown h2, .markdown h3 { color: var(--heading); font-family: var(--font-heading); }
+.markdown pre { @apply my-3 overflow-x-auto rounded-xl bg-raised p-3 text-xs; }
+.markdown code { @apply font-mono text-[0.9em]; }
+.table-wrap { overflow-x: auto; }
+
+@media print {
+  :root, .dark, :root[data-accent], .dark[data-accent] { --bg: #fff; --card: #fff; --raised: #fff; --heading: #000; --text: #000; --muted: #333; --line: #999; }
+  .no-print { display: none !important; }
+  .card { box-shadow: none; border: 0; padding: 0; }
+}
+
+/* Chart series colours: checked for colour-blind separation on both card colours */
+:root { --series-1: #2a78d6; --series-2: #eb6834; }
+.dark { --series-1: #3987e5; --series-2: #d95926; }
+
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; }
+  .chart-card { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Printing an invoice: only its pages */
+#print-root { display: none; }
+@media print {
+  body.printing-document > *:not(#print-root) { display: none !important; }
+  body.printing-document #print-root { display: block; }
+  #print-root img { display: block; width: 100%; break-after: page; }
+}

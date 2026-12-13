@@ -1,0 +1,5 @@
+-- LS Finance: one database, four schemas
+CREATE SCHEMA IF NOT EXISTS core;
+CREATE SCHEMA IF NOT EXISTS personal;
+CREATE SCHEMA IF NOT EXISTS farm;
+CREATE SCHEMA IF NOT EXISTS rent;

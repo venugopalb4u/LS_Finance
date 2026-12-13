@@ -1,0 +1,32 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# dependencies and builds
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+*.tsbuildinfo
+
+# data: never commit database backups or uploads
+backups/
+*.dump
+uploads/
+
+# system
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+
+# Android build output
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/.gradle/
+frontend/android/local.properties
+*.apk

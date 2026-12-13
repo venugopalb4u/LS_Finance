@@ -1,0 +1,82 @@
+# User Guide
+
+## Signing in
+1. Enter your user name or mobile number and password.
+2. The first time, choose your own password: at least 8 characters with letters and numbers.
+3. Forgot it? Ask the Admin to reset it.
+
+## Finding your way
+- **Your name** at the top right opens a menu: **Act as** (if you have more than one role), My Profile and Sign out. Acting as a role shows only that role's pages. Choose the first entry to go back.
+- **Menu** shows every page you are allowed to open.
+- On a phone, the bar at the bottom has **Home, Add, Search and Menu**.
+- The palette button chooses your colour theme (also in **My Profile**). The sun or moon button changes day and night mode. The language list changes English and Telugu.
+- **Home** shows what needs attention and your next step.
+
+## Finding things and reports
+- **Search:** type a person's name, a crop or a building. Press **See all** to open that list.
+- **Reports:** choose the period and module, choose how to group, then **Print**, **PDF** or **CSV** (opens in Excel).
+
+## Working with any list
+- **Add** creates a record. Fields marked * are required.
+- Type in **Search** to find a name, crop or building.
+- Choose **Day, Month, Quarter, Year** or a date range, and use the arrows to move.
+- The pencil edits, the bin cancels or deletes, the paper clip attaches a bill photo.
+- **Print** prints, **PDF** downloads a PDF and **CSV** downloads a file for Excel, each with every matching row.
+
+## Personal money
+1. **Accounts and Transfers:** add each account with what is in it today.
+2. **Budgets:** set a monthly limit for each category.
+3. **Transactions:** record income and expenses.
+4. Moving money between your own accounts? Use the **Transfers** tab.
+5. **Loans and Credit:** add what you borrowed or lent, then record repayments.
+6. **Repeating Entries:** add salary, EMI and bills once; press **Confirm** each month.
+
+7. **Overview:** see income, expense and savings for any month, quarter or year. Tap a figure to open its list.
+
+## Loading existing records from Excel
+1. Add your accounts first.
+2. **Import from Excel:** choose what to import and download the template.
+3. Fill it, choose the file, check the preview and press **Import**.
+
+Entries dated before an account's opening date appear in lists and reports but do not change its balance.
+
+## Farm
+1. **Farms and Fields:** add the farm, then its fields.
+2. **Crop Seasons:** start a crop on a field.
+3. **Farm Expenses:** record seed, fertilizer, labour. Tick **Bought on credit** if not yet paid; use **Pay credit** later.
+4. **Harvest and Sales:** record the quantity harvested, then each sale.
+5. Paid at once? Press **Money received**. Paying later? Press **Create invoice**.
+6. When the buyer pays, open **View invoice** and press **Record payment**.
+7. Check **Crop report**, then press **Close season**.
+8. **Overview** and **Compare seasons** show which crop earned most.
+
+## Invoices
+1. Set your UPI ID in **My Profile** so invoices carry a payment QR code.
+2. Open **View invoice** to print, save as PDF, share or send a WhatsApp message.
+3. WhatsApp opens with the message ready; you press send.
+4. Record the payment yourself when the money arrives.
+
+## Rent
+First time:
+1. **Buildings and Flats:** add the building, then each flat.
+2. **Tenants:** add the tenant.
+3. **Leases:** choose flat and tenant, then rent terms. The flat becomes Occupied.
+
+Every month:
+1. **Rent Dues:** press **Generate dues** and choose the month.
+2. Add electricity and water with **Add utility charges**.
+3. Press **Record payment** when money arrives. Extra money is kept as advance and used next month.
+
+Other:
+- **Deposits:** record the deposit when you receive it.
+- **Leases:** use **Add other dues** for old unpaid rent or a one-off charge.
+- **Payments and Advances:** press **Receipt** to print or send it.
+- **Tenant leaving:** press **Move out** on the lease. Step 1 the date, step 2 what to keep from the deposit, step 3 check and finish.
+- Wrong payment? Cancel it on **Payments and Advances**.
+
+## For the Admin
+1. **Users:** add a user and tick one or more roles. Give them the temporary password shown.
+2. **Roles and Permissions:** choose a role or a user, set each page to None, View or Edit, then **Review and save**.
+3. **Data Sharing:** let someone see another owner's records.
+4. **Audit Log:** see who changed what.
+5. **Backups:** check that backups are succeeding.
