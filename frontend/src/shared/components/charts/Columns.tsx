@@ -39,7 +39,7 @@ export default function Columns({ chart }: { chart: ChartData }) {
               <button key={r.name} className={`relative flex h-full flex-1 cursor-pointer items-end justify-center gap-0.5 border-0 p-0 ${picked === index ? 'bg-brand-soft' : 'bg-transparent'}`}
                 onMouseEnter={() => setPicked(index)} onFocus={() => setPicked(index)} onClick={() => setPicked(index)}
                 aria-label={`${monthName(r.name)}: ${chart.series.map((s) => `${t(s)} ${rupees(r[s])}`).join(', ')}`}>
-                {chart.series.map((s, i) => <span key={s} className={`w-1/4 max-w-5 rounded-t ${COLOURS[i]}`} style={{ height: `${(Number(r[s]) / top) * 100}%` }} />)}
+                {chart.series.map((s, i) => <span key={s} className={`grow-y w-1/4 max-w-5 rounded-t ${COLOURS[i]}`} style={{ height: `${(Number(r[s]) / top) * 100}%` }} />)}
               </button>
             ))}
           </div>

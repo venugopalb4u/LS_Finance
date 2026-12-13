@@ -1,6 +1,6 @@
 # LS Finance: Implementation Plan
 
-Status: **approved; being built**. Progress is recorded in [PROJECT_REPORT.md](PROJECT_REPORT.md).
+Status: **approved; phases 1 to 6 and the Android test build are done; phase 7 (release) remains**. Progress is recorded in [PROJECT_REPORT.md](PROJECT_REPORT.md).
 
 ## 1. What we are building
 
@@ -26,7 +26,7 @@ Plus two shared areas: **Dashboard and Reports**, and **Administration** (users,
 | 4 | GST on invoices | Optional tax % per invoice line, 0 by default |
 | 5 | Do tenants log in? | No. Invoices and receipts are shared with them |
 | 6 | Logins | Separate from LS Nursery. Only the Admin creates accounts; there is no public sign-up |
-| 7 | Hosting | Cloud hosting is part of release 1, set up as for LS Nursery (Azure and Neon). Android and iOS apps come later |
+| 7 | Hosting | Cloud hosting is part of release 1, set up as for LS Nursery (Azure and Neon). The Android app is built (see mobile/README.md) and needs the hosted API before it can go on Google Play; iOS comes later |
 | 8 | Currency | Rupees (₹) only |
 
 ## 3. Technology
@@ -338,7 +338,8 @@ Steps the user is not permitted to do are not shown to them. Crop seasons, lease
 ### 9.4 Day and night mode
 
 - First visit follows the device setting; the user's choice is then remembered.
-- All colors come from one theme file with a day and a night value for background, card, text, border, chart and status colors.
+- All colors come from one theme file. There are three themes (Deep Blue, Navy and Gold, Indigo); each sets its colours, text colours, font and corner shape, with a day and a night version.
+- Motion is short and gentle (pages, cards, popups, charts, numbers) and is switched off for devices set to reduce motion.
 - Day mode uses soft tints, as in LS Nursery. Night mode uses dark grey with lighter text.
 - Text contrast meets WCAG AA (4.5:1 for normal text) in both modes.
 - Status is shown with an icon and a word as well as color.
@@ -450,6 +451,7 @@ Each phase ends with something you can open and check before the next one starts
 | 4. Invoicing and Farm | Invoice engine with PDF, print and UPI QR; farm module with credit and loans; Excel import | F1 to F4 |
 | 5. Rent / Tenant | Buildings to payments, advances, deposits, yearly increase, WhatsApp reminder, Excel import | R1 to R5 |
 | 6. Dashboard and search | Home dashboard, Needs attention, reports, global search, CSV | C1; all KPI cards |
+| Android app | Website wrapped as an Android app with the LS Finance logo | Installs and works on a phone on the same Wi-Fi |
 | 7. Release | Phone testing, Telugu review, documents, cloud hosting, scheduled backup with off-PC copy | A4, C2, C3; the app works from a phone anywhere |
 
 **Release 2**
@@ -474,4 +476,4 @@ LS Finance will be its own repository, separate from Nursery and Schools. `.env`
 
 ## 15. Not planned
 
-Bank or UPI statement import, online payment gateway, automatic WhatsApp or SMS sending, tenant portal, weather or mandi price feeds, Android and iOS apps.
+Bank or UPI statement import, online payment gateway, automatic WhatsApp or SMS sending, tenant portal, weather or mandi price feeds, an iOS app.

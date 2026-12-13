@@ -9,8 +9,15 @@
 - **Your name** at the top right opens a menu: **Act as** (if you have more than one role), My Profile and Sign out. Acting as a role shows only that role's pages. Choose the first entry to go back.
 - **Menu** shows every page you are allowed to open.
 - On a phone, the bar at the bottom has **Home, Add, Search and Menu**.
-- The palette button chooses your colour theme (also in **My Profile**). The sun or moon button changes day and night mode. The language list changes English and Telugu.
+- On larger screens the top bar has a palette button (colour theme, also in **My Profile**), a sun or moon button (day and night mode) and a language list. On a phone these three are inside the account menu.
+- If the screen says **Cannot reach the server**, check that the API window is open (or that you are on the right Wi-Fi), then press **Retry**.
 - **Home** shows what needs attention and your next step.
+
+## Using the Android app
+1. Install the `app-ls-finance_...apk` file you were given (allow installing from unknown sources when asked).
+2. On the sign-in screen enter the **Server address** (for example `http://192.168.0.105:8100`), your user name and your password. The address is remembered.
+3. PDF and CSV buttons open the phone's share sheet: send the file to WhatsApp, Drive or Files.
+4. To use it away from home, the server must be hosted on the internet (not yet set up).
 
 ## Finding things and reports
 - **Search:** type a person's name, a crop or a building. Press **See all** to open that list.

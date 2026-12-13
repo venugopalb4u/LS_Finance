@@ -59,7 +59,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-3 py-4">
+      <main key={pathname} className="page mx-auto max-w-7xl px-3 py-4">
         {/* the header above is hidden when printing, so printed pages carry the logo here */}
         <div className="print-only mb-3 items-center gap-2">
           <img src="/logo.svg" alt="" className="h-10 w-10" />

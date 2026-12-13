@@ -19,7 +19,7 @@ export default function RankedBars({ chart }: { chart: ChartData }) {
         <li key={r.name} className="mb-2" title={`${r.name}: ${rupees(r[key])}${total > 0 ? ` (${Math.round((r[key] / total) * 100)}%)` : ''}`}>
           <div className="flex justify-between gap-2 text-sm"><span>{t(r.name)}</span><span className="money font-semibold">{rupees(r[key])}</span></div>
           <div className="mt-1 h-2.5">
-            <div className={`h-full rounded-r ${r[key] < 0 ? 'bg-[var(--series-2)]' : 'bg-[var(--series-1)]'}`} style={{ width: `${Math.max((Math.abs(r[key]) / max) * 100, 1)}%` }} />
+            <div className={`grow-x h-full rounded-r ${r[key] < 0 ? 'bg-[var(--series-2)]' : 'bg-[var(--series-1)]'}`} style={{ width: `${Math.max((Math.abs(r[key]) / max) * 100, 1)}%` }} />
           </div>
         </li>
       ))}

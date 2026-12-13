@@ -35,9 +35,9 @@ export default function Modal({ title, onClose, children, footer }: { title: str
     return () => window.removeEventListener('keydown', esc);
   }, [onClose]);
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 no-print">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 no-print motion-fade">
       <div role="dialog" aria-modal="true" aria-label={title}
-        className="flex w-full max-h-[94dvh] sm:max-h-[90vh] sm:max-w-lg flex-col rounded-t-2xl sm:rounded-2xl border border-line bg-card text-text shadow-xl">
+        className="motion-sheet flex w-full max-h-[94dvh] sm:max-h-[90vh] sm:max-w-lg flex-col rounded-t-2xl sm:rounded-2xl border border-line bg-card text-text shadow-xl">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 className="m-0 text-lg font-bold">{title}</h2>
           <button className="btn !min-h-9 !px-2" onClick={onClose} aria-label="Close"><X size={18} /></button>

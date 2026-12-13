@@ -120,7 +120,7 @@ export default function RecordList({ res, rowExtras, refresh }: { res: ResourceD
       const pct = Number(v);
       return (
         <span className="inline-flex items-center gap-2">
-          <span className="h-2 w-24 overflow-hidden rounded bg-line"><span className={`block h-full ${pct > 100 ? 'bg-bad' : pct >= 80 ? 'bg-warn' : 'bg-brand'}`} style={{ width: `${Math.min(pct, 100)}%` }} /></span>
+          <span className="h-2 w-24 overflow-hidden rounded bg-line"><span className={`grow-x block h-full ${pct > 100 ? 'bg-bad' : pct >= 80 ? 'bg-warn' : 'bg-brand'}`} style={{ width: `${Math.min(pct, 100)}%` }} /></span>
           <span className="money">{pct}%</span>
         </span>
       );

@@ -56,9 +56,9 @@ Links shown as `-> table` are enforced foreign keys. A column marked * is requir
 
 ### core.users
 
-`id`*, `username`*, `full_name`*, `mobile`, `email`, `password_hash`*, `is_active`*, `must_change_password`*, `language`*, `upi_id`, `failed_attempts`*, `locked_until`, `token_version`*, `created_at`*
+`id`*, `username`*, `full_name`*, `mobile`, `email`, `password_hash`*, `is_active`*, `must_change_password`*, `language`*, `theme`* (blue, navy or indigo), `upi_id`, `failed_attempts`*, `locked_until`, `token_version`*, `created_at`*
 
-## personal, `theme`*
+## personal
 
 ### personal.accounts
 

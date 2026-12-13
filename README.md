@@ -22,6 +22,12 @@ Website: http://localhost:5180 · API documentation: http://localhost:8100/api/d
 
 Forgot the `admin` password? Run `reset-admin-password.cmd`.
 
+## Phone (Android)
+
+The Android app is the same website wrapped with Capacitor. See [mobile/README.md](mobile/README.md). To use it from a phone on your Wi-Fi, start the API with `run-backend-phone.cmd` and enter `http://<this PC's address>:8100` in the app.
+
+Rebuild after changes: in `frontend`, `npm run mobile:sync`, then in `frontend\android`, `gradlew.bat assembleDebug` (needs JDK 21 and the Android SDK). The file is named `app-ls-finance_MMddyyyyHHmm.apk`.
+
 ## Test
 
 ```

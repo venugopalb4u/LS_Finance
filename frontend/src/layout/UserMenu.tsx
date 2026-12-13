@@ -55,7 +55,7 @@ export default function UserMenu() {
         <ChevronDown size={14} />
       </button>
       {open && (
-        <div role="menu" className="card absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] !p-2 shadow-xl">
+        <div role="menu" className="card motion-pop absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] !p-2 shadow-xl">
           <p className="m-0 px-3 pb-1 pt-1 text-sm font-semibold text-heading">{me.full_name}<span className="block text-xs font-normal text-muted">{me.username}</span></p>
           {several && (
             <div className="border-t border-line py-1" role="group" aria-label={t('Act as')}>
