@@ -6,6 +6,7 @@ from app.core.db import insert, many, one, update
 from app.core.errors import fail
 from app.core.security import EDIT
 from app.modules.invoices import billing
+from app.records.engine import get_row
 from app.records.hooks import action, on
 
 HELD = ("SELECT COALESCE(sum(CASE WHEN kind = 'received' THEN amount ELSE -amount END), 0) AS h "
@@ -109,6 +110,9 @@ def other_dues(db, user, res, row, data):
 def move_out(db, user, res, row, data):
     """Ends the lease and settles the deposit and any unused advance in one go."""
     day = data["end_date"]
+    if data.get("bill_final") and day >= row["start_date"]:
+        if billing.bill_final_days(db, row["id"], day):
+            row = get_row(db, user, res, row["id"])          # dues and advance now include the last month
     use, deduct, refund, advance_back = (data[k] or Decimal(0) for k in ("use_for_dues", "deduct", "refund_deposit", "refund_advance"))
     if day < row["start_date"]:
         fail("end_date", "Move-out date is before the start date")

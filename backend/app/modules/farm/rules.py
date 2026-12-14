@@ -14,6 +14,14 @@ def season_is_open(db, res, data, old, row):
         fail("crop_season_id", "This crop season is closed")
 
 
+@on("before_save", "farm.harvests")
+def bag_weight(db, res, data, old, row):
+    if row.get("unit") == "bag" and not row.get("bag_kg"):
+        fail("bag_kg", "Enter the weight of one bag in kg")
+    if row.get("unit") != "bag":
+        data["bag_kg"] = None
+
+
 @on("before_save", "farm.transactions")
 def credit_amounts(db, res, data, old, row):
     if not row.get("on_credit"):

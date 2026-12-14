@@ -11,6 +11,9 @@ The latest test build (debug-signed) is `app-ls-finance_MMddyyyyHHmm.apk`, named
    Allow "Install unknown apps" when asked.
 5. In the app's sign-in screen, enter Server address `http://192.168.0.105:8100`, then your user name and password.
 
+## On the phone
+My Profile > **This phone**: lock the app with fingerprint, face or screen lock, and a daily 9 am reminder when something needs attention.
+
 ## Rebuild after changing the website
 From `frontend/`: `npm run mobile:sync`, then in `frontend/android`: `gradlew.bat assembleDebug`.
 The file `app-ls-finance_<date time>.apk` appears in `frontend/android/app/build/outputs/apk/debug/`.

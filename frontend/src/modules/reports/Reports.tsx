@@ -10,6 +10,7 @@ import RankedBars from '../../shared/components/charts/RankedBars';
 import DataTable, { type Column, type Sort } from '../../shared/components/DataTable';
 import EmptyState from '../../shared/components/EmptyState';
 import ExportButtons from '../../shared/components/ExportButtons';
+import OwnerFilter from '../../shared/components/OwnerFilter';
 import PageTitle from '../../shared/components/PageTitle';
 import PeriodFilter, { type Period } from '../../shared/components/PeriodFilter';
 import SearchBox from '../../shared/components/SearchBox';
@@ -29,6 +30,7 @@ export default function Reports() {
   const [group, setGroup] = useState('category');
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState('');
+  const [owner, setOwner] = useState('');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>(['', 'desc']);
 
@@ -39,10 +41,10 @@ export default function Reports() {
     if (!period.from || !period.to) return;
     if (period.from > period.to) { setError(t('The start date is after the end date')); return; }
     let current = true;
-    api<Row[]>(`/reports?start=${period.from}&end=${period.to}&group=${group}&module=${module}`)
+    api<Row[]>(`/reports?start=${period.from}&end=${period.to}&group=${group}&module=${module}${owner ? `&owner=${owner}` : ''}`)
       .then((d) => { if (current) { setRows(d); setError(''); } }).catch((e) => current && setError(e.message));
     return () => { current = false; };
-  }, [period, group, module]);
+  }, [period, group, module, owner]);
 
   const groupLabel = GROUPS.find(([g]) => g === group)![1];
   const name = (r: Row) => (group === 'month' ? monthName(r.name) : r.name);
@@ -77,6 +79,7 @@ export default function Reports() {
       </PageTitle>
       <div className="mb-3 flex flex-wrap items-center gap-2 no-print">
         <PeriodFilter value={period} onChange={setPeriod} modes={['day', 'month', 'quarter', 'year', 'custom']} />
+        <OwnerFilter modules={module ? [module] : modules.map(([m]) => m)} value={owner} onChange={setOwner} />
         <select className="input !w-auto" value={module} onChange={(e) => setModule(e.target.value)} aria-label={t('Module')}>
           <option value="">{t('Module')}: {t('All')}</option>
           {modules.map(([m, label]) => <option key={m} value={m}>{t(label)}</option>)}

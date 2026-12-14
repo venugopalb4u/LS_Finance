@@ -3,29 +3,47 @@ import { useState } from 'react';
 import { api, ApiError } from '../../shared/api';
 import { levelOf, useApp } from '../../shared/app';
 import Alert from '../../shared/components/Alert';
-import { TextField } from '../../shared/components/Fields';
+import { CheckboxField, TextField } from '../../shared/components/Fields';
 import Modal from '../../shared/components/Modal';
 import { rupees, today } from '../../shared/format';
 
 type Lease = Record<string, any>;
 const num = (v: string) => Math.max(Number(v) || 0, 0);
 
+/** Rent and maintenance for the days from the 1st (or the lease start) to the move-out date: the same sum the server makes. */
+function lastMonthEstimate(lease: Lease, day: string) {
+  if (!day || day < lease.start_date) return 0;
+  const d = new Date(`${day}T00:00`);
+  const monthStart = new Date(d.getFullYear(), d.getMonth(), 1);
+  const start = new Date(`${lease.start_date}T00:00`);
+  const from = start > monthStart ? start : monthStart;
+  const total = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const days = Math.round((d.getTime() - from.getTime()) / 86400000) + 1;
+  const years = Math.max(monthStart.getFullYear() - start.getFullYear() - (monthStart.getMonth() < start.getMonth() ? 1 : 0), 0);
+  const rent = Number(lease.rent) * (1 + Number(lease.increase_pct ?? 0) / 100) ** years;
+  const whole = rent + Number(lease.maintenance ?? 0);
+  return Math.round((days < total ? (whole * days) / total : whole) * 100) / 100;
+}
+
 export default function MoveOutDialog({ lease, onClose, onDone }: { lease: Lease; onClose: () => void; onDone: () => void }) {
   const { t, me, toast } = useApp();
   const deposit = Number(lease.deposit);
-  const dues = Number(lease.dues);
+  const baseDues = Number(lease.dues);
   const advance = Number(lease.advance);
   const canDeposit = levelOf(me, 'rent.deposits') === 2;
   const canRefund = levelOf(me, 'rent.payments') === 2;
   const [step, setStep] = useState(1);
   const [date, setDate] = useState(today());
-  const [use, setUse] = useState(String(canDeposit ? Math.min(dues, deposit) : 0));
+  const [use, setUse] = useState(String(canDeposit ? Math.min(baseDues, deposit) : 0));
   const [deduct, setDeduct] = useState('0');
   const [back, setBack] = useState(String(canRefund ? advance : 0));
+  const [billLast, setBillLast] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const lastMonth = billLast ? lastMonthEstimate(lease, date) : 0;
+  const dues = baseDues + lastMonth;
   const refund = canDeposit ? Math.round((deposit - num(use) - num(deduct)) * 100) / 100 : 0;
   const unpaid = Math.max(dues - num(use), 0);
 
@@ -48,7 +66,7 @@ export default function MoveOutDialog({ lease, onClose, onDone }: { lease: Lease
     setBusy(true);
     try {
       const result = await api<{ message: string }>(`/actions/rent.leases/${lease.id}/move_out`,
-        { body: { end_date: date, use_for_dues: num(use), deduct: num(deduct), refund_deposit: refund, refund_advance: num(back) } });
+        { body: { end_date: date, use_for_dues: num(use), deduct: num(deduct), refund_deposit: refund, refund_advance: num(back), bill_final: billLast } });
       toast(result.message);
       onDone();
     } catch (e) {
@@ -77,8 +95,9 @@ export default function MoveOutDialog({ lease, onClose, onDone }: { lease: Lease
         <>
           <TextField label={t('Move-out date')} type="date" required value={date} onChange={change(setDate)} error={errors.end_date} />
           <p className="m-0 text-sm text-muted">{t(lease.unit_id_label)}</p>
-          {line('Unpaid rent', dues)}{line('Deposit held', deposit)}{line('Advance held', advance)}
-          <p className="mb-0 text-xs text-muted">{t('If rent for the last month is not billed yet, close this and add it with Add other dues or Generate dues first.')}</p>
+          <CheckboxField label={t('Bill the days of the last month')} checked={billLast} onChange={setBillLast} />
+          <p className="m-0 text-xs text-muted">{t('Charges rent and maintenance only for the days up to the move-out date. Leave it off if that month is already billed.')}</p>
+          {line('Unpaid rent', baseDues)}{lastMonth > 0 && line('Last month (days up to move-out)', lastMonth)}{line('Deposit held', deposit)}{line('Advance held', advance)}
         </>
       )}
       {step === 2 && (

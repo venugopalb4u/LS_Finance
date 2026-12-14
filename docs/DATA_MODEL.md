@@ -128,7 +128,7 @@ Links shown as `-> table` are enforced foreign keys. A column marked * is requir
 
 ### farm.harvests
 
-`id`*, `owner_id`* -> core.users, `crop_season_id`* -> farm.crop_seasons, `harvest_date`*, `quantity`*, `unit`*, `note`, `is_cancelled`*
+`id`*, `owner_id`* -> core.users, `crop_season_id`* -> farm.crop_seasons, `harvest_date`*, `quantity`*, `unit`*, `bag_kg` (weight of one bag, when the unit is Bag), `note`, `is_cancelled`*
 
 ### farm.invoice_items
 

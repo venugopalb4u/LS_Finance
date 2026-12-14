@@ -13,11 +13,15 @@
 - If the screen says **Cannot reach the server**, check that the API window is open (or that you are on the right Wi-Fi), then press **Retry**.
 - **Home** shows what needs attention and your next step.
 
+## Owner list
+On an overview or Reports page, the **Owner** list (shown when you may see more than one owner) narrows the figures to one person. Choose **All owners** to go back.
+
 ## Using the Android app
 1. Install the `app-ls-finance_...apk` file you were given (allow installing from unknown sources when asked).
 2. On the sign-in screen enter the **Server address** (for example `http://192.168.0.105:8100`), your user name and your password. The address is remembered.
 3. PDF and CSV buttons open the phone's share sheet: send the file to WhatsApp, Drive or Files.
-4. To use it away from home, the server must be hosted on the internet (not yet set up).
+4. In **My Profile > This phone** you can lock the app with your fingerprint, face or screen lock, and turn on a daily 9 am reminder when something needs attention.
+5. To use it away from home, the server must be hosted on the internet (not yet set up).
 
 ## Finding things and reports
 - **Search:** type a person's name, a crop or a building. Press **See all** to open that list.
@@ -32,7 +36,7 @@
 
 ## Personal money
 1. **Accounts and Transfers:** add each account with what is in it today.
-2. **Budgets:** set a monthly limit for each category.
+2. **Budgets:** set a monthly limit for each category. Under the list, **How each budget stands** shows any month; use the arrows to move.
 3. **Transactions:** record income and expenses.
 4. Moving money between your own accounts? Use the **Transfers** tab.
 5. **Loans and Credit:** add what you borrowed or lent, then record repayments.
@@ -55,6 +59,8 @@ Entries dated before an account's opening date appear in lists and reports but d
 5. Paid at once? Press **Money received**. Paying later? Press **Create invoice**.
 6. When the buyer pays, open **View invoice** and press **Record payment**.
 7. Check **Crop report**, then press **Close season**.
+   - Buying on credit? **Dealer statement** (top right of Farm Expenses) shows what you owe each dealer.
+   - Harvest in bags? Enter the weight of one bag so yield per acre can be worked out.
 8. **Overview** and **Compare seasons** show which crop earned most.
 
 ## Invoices
@@ -80,6 +86,7 @@ Other:
 - **Payments and Advances:** press **Receipt** to print or send it.
 - **Tenant leaving:** press **Move out** on the lease. Step 1 the date, step 2 what to keep from the deposit, step 3 check and finish.
 - Wrong payment? Cancel it on **Payments and Advances**.
+- A tenant who moved in mid-month is charged by the day for that first month. When a tenant leaves, tick **Bill the days of the last month** in Move out to charge the days up to the move-out date.
 
 ## For the Admin
 1. **Users:** add a user and tick one or more roles. Give them the temporary password shown.

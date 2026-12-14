@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { serverText } from '../i18n/server';
 
 const KEY = 'lsf_token';
 
@@ -35,7 +36,7 @@ export async function api<T = any>(path: string, options: { method?: string; bod
   const role = localStorage.getItem('lsf_role');
   if (role) headers['X-Active-Role'] = role;
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
-  if (isApp && !base()) throw new ApiError('Enter the server address first', 0);
+  if (isApp && !base()) throw new ApiError(serverText('Enter the server address first'), 0);
   let response: Response;
   // never wait forever: give up after 20 seconds (uploads and downloads get longer)
   const stop = new AbortController();
@@ -48,7 +49,7 @@ export async function api<T = any>(path: string, options: { method?: string; bod
       signal: stop.signal,
     });
   } catch {
-    throw new ApiError('Cannot reach the server. Check your connection', 0);
+    throw new ApiError(serverText('Cannot reach the server. Check your connection'), 0);
   } finally {
     clearTimeout(timer);
   }
@@ -59,8 +60,9 @@ export async function api<T = any>(path: string, options: { method?: string; bod
       token.set(null);
       window.dispatchEvent(new Event('signed-out'));
     }
-    const message = typeof detail === 'string' ? detail : detail?.message ?? 'Something went wrong';
-    throw new ApiError(message, response.status, detail?.fields);
+    const message = serverText(typeof detail === 'string' ? detail : detail?.message ?? 'Something went wrong');
+    const fields = Object.fromEntries(Object.entries((detail?.fields ?? {}) as Record<string, string>).map(([k, v]) => [k, serverText(v)]));
+    throw new ApiError(message, response.status, fields);
   }
   return (options.blob ? response.blob() : response.json()) as Promise<T>;
 }

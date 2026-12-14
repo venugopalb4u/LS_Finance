@@ -1,4 +1,5 @@
 // Home: needs attention, getting-started steps and tiles to every permitted page
+import { serverText } from '../../i18n/server';
 import { AlertTriangle, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -28,7 +29,7 @@ export default function Home() {
           <h2 className="m-0 mb-2 text-base font-bold">{t('Needs attention')}</h2>
           {attention.map((a, i) => (
             <button key={i} className="btn mb-1 w-full !justify-start text-left" onClick={() => navigate(linkFor(meta, a.to))}>
-              {a.level === 'high' ? <AlertTriangle size={16} className="shrink-0 text-bad" /> : <Clock size={16} className="shrink-0 text-warn" />}{a.text}
+              {a.level === 'high' ? <AlertTriangle size={16} className="shrink-0 text-bad" /> : <Clock size={16} className="shrink-0 text-warn" />}{serverText(a.text)}
             </button>
           ))}
         </div>

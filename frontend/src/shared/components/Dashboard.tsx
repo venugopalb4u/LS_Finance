@@ -10,6 +10,7 @@ import ChartCard, { type ChartData } from './charts/ChartCard';
 import Columns from './charts/Columns';
 import RankedBars from './charts/RankedBars';
 import KpiCard, { type Kpi } from './KpiCard';
+import OwnerFilter from './OwnerFilter';
 import PeriodFilter from './PeriodFilter';
 
 const thisMonth = (): Period => ({ mode: 'month', anchor: today(), ...range('month', today()) });
@@ -32,6 +33,7 @@ export default function Dashboard({ module, children }: { module: string; childr
   const [period, setPeriod] = useState<Period>(thisMonth);
   const [data, setData] = useState<{ kpis: Kpi[]; charts: ChartData[] } | null>(null);
   const [error, setError] = useState('');
+  const [owner, setOwner] = useState('');
 
   useEffect(() => {
     if (!period.from || !period.to) return;
@@ -39,14 +41,14 @@ export default function Dashboard({ module, children }: { module: string; childr
     setError('');
     const before = previous(period);
     let current = true;
-    api(`/dashboard/${module}?start=${period.from}&end=${period.to}&pstart=${before.from}&pend=${before.to}`)
+    api(`/dashboard/${module}?start=${period.from}&end=${period.to}&pstart=${before.from}&pend=${before.to}${owner ? `&owner=${owner}` : ''}`)
       .then((d) => current && setData(d)).catch((e) => current && setError(e.message));
     return () => { current = false; };
-  }, [module, period]);
+  }, [module, period, owner]);
 
   return (
     <>
-      <div className="mb-3 no-print"><PeriodFilter value={period} onChange={setPeriod} modes={['day', 'month', 'quarter', 'year', 'custom']} /></div>
+      <div className="mb-3 flex flex-wrap items-center gap-2 no-print"><PeriodFilter value={period} onChange={setPeriod} modes={['day', 'month', 'quarter', 'year', 'custom']} />{module !== 'home' && <OwnerFilter modules={[module]} value={owner} onChange={setOwner} />}</div>
       <p className="print-only">{period.from} - {period.to}</p>
       {error && <Alert>{error}</Alert>}
       {data && (

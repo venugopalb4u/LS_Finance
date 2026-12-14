@@ -1,9 +1,11 @@
 // Top bar, slide-in tile menu and, on phones, the bottom bar. Only permitted pages appear.
 import { FileText, Home, LogOut, Menu as MenuIcon, Plus, Search, User, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { levelOf, pathFor, useApp } from '../shared/app';
+import { refreshReminder } from '../shared/phone';
 import Modal, { forgetPopups } from '../shared/components/Modal';
+import AppLock from './AppLock';
 import LanguageSelect from './LanguageSelect';
 import { menuPages, MODULES } from './menu';
 import ThemeButton from './ThemeButton';
@@ -13,6 +15,8 @@ import UserMenu from './UserMenu';
 export default function Shell({ children }: { children: ReactNode }) {
   const { me, meta, t, signOut } = useApp();
   const [menu, setMenu] = useState(false);
+  // the phone's daily reminder is brought up to date each time the app opens
+  useEffect(() => { refreshReminder((n) => `${n} ${t('things need your attention')}`).catch(() => {}); }, []);
   const [adding, setAdding] = useState(false);
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
@@ -45,6 +49,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   );
 
   return (
+    <AppLock>
     <div className="min-h-dvh pb-20 sm:pb-6">
       <header className="sticky top-0 z-40 border-b-2 border-accent bg-card/95 backdrop-blur no-print">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2">
@@ -119,5 +124,6 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
       )}
     </div>
+    </AppLock>
   );
 }

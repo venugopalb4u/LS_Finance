@@ -60,6 +60,13 @@ Each user opens only the modules and pages that the Admin has permitted, and see
 - A UPI QR code for the exact balance appears when the owner has set a UPI ID in My Profile. The payment is still recorded by hand.
 - A fully paid invoice prints as a receipt.
 
+### Owner filter, budgets, dealers and part-month rent
+- **Owner list** on every module overview and on Reports (shown when you may see more than one owner): narrows the figures to one owner. A person who may not see that owner gets zeros, never someone else's numbers.
+- **Budgets for any month**: the panel under the Budgets list shows each category's limit, spending and percentage for the month you choose (arrows move month by month). The overview's "Budget used" follows the chosen period: a quarter counts three months of limit.
+- **Bag harvests**: enter the weight of one bag; yield per acre then includes bags.
+- **Dealer statement** (Farm Expenses): each dealer's credit purchases, payments and amount still owed, with each purchase, PDF and CSV.
+- **Part-month rent**: rent and maintenance for a lease that starts mid-month are charged by the day, and the invoice line says for example "(16 of 31 days)". At Move out, tick **Bill the days of the last month** to bill the days up to the move-out date; the amount can be settled from the deposit in the same flow.
+
 ### Home, search, reports and exports
 - **Home**: needs attention, income, expense, net and outstanding with graphs (for the modules whose overview you may open), getting-started steps and page tiles.
 - **Search** finds a person, crop or building across every page you may open; **See all** opens that list with the search applied.
@@ -77,6 +84,7 @@ Download the template, choose the filled file, check the preview, then import. I
 - Getting-started checklist, step bar on long forms, "next step" prompt after saving, and guidance on empty pages.
 - Every list has search, filters, sorting, paging and printing. Dated lists filter by day, month, quarter, year or a date range.
 - Errors appear inside the form, under the field.
+- **Phone app extras** (My Profile > This phone): lock the app with fingerprint, face or screen lock (asked on opening and after a minute away), and a daily 9 am reminder saying how many things need attention (refreshed each time the app opens).
 - If the server cannot be reached, a **Cannot reach the server** screen with a **Retry** button appears instead of an endless Loading screen. Requests give up after 20 seconds (2 minutes for uploads and downloads).
 - Bill photos or PDF files can be attached to money entries.
 
@@ -115,7 +123,7 @@ Browser (React)  --->  /api/v1 (FastAPI)  --->  PostgreSQL
 | API | Python 3.13, FastAPI, psycopg (SQL written directly; no ORM) |
 | Database | PostgreSQL 18, plain SQL scripts |
 | Sign-in | JWT token valid 12 hours, bcrypt password hashes |
-| Android app | Capacitor 8 around the same website (Android 7 and later), debug-signed test build |
+| Android app | Capacitor 9 around the same website (Android 7 and later), debug-signed test build |
 
 ## 6. Code layout for developers
 
@@ -197,7 +205,7 @@ Before putting it on the internet (phase 7): use HTTPS, set a strong database pa
 
 ## 10. Testing
 
-Automated API tests cover refusal of pages without permission, data ownership and sharing, immediate permission changes, Admin protection, password change and lockout, balances and transfers, loans, period boundaries, repeating entries, farm credit and sales, the rent cycle with advance and deposit, invoice cancellation, dashboards, reports, search, attachments and Excel import. The website is type-checked and built.
+Automated API tests cover refusal of pages without permission, data ownership and sharing, immediate permission changes, Admin protection, password change and lockout, balances and transfers, loans, period boundaries, repeating entries, farm credit and sales, the rent cycle with advance and deposit, invoice cancellation, dashboards, reports, search, attachments and Excel import, the owner filter, budgets for any month, bag yields, part-month rent, the move-out last-month bill and the dealer statement (31 tests). The website is type-checked and built.
 
 Personal use cases P1 to P6, farm use cases F1 to F4, rent use cases R1 to R5, the invoice popup, Home, search, reports, exports and Excel import have been run through the screens in a browser at desktop and phone widths.
 
@@ -206,20 +214,19 @@ The Android app has been installed and used on a phone by the owner. Not yet tes
 ## 11. Known limits
 
 - Telugu covers menus and the main fields; other text shows in English. The wording is not yet reviewed by a Telugu reader.
-- Messages that come from the server, including the connection error on the sign-in screen, are in English.
+- Server messages (errors, Needs attention) are translated to Telugu when they match a known text; a new message that is not in `frontend/src/i18n/server.ts` shows in English.
 - The Android app is a test build that talks to your own PC over HTTP. It cannot be published to Google Play until the API is hosted on the internet over HTTPS and a release signing key exists.
-- Downloaded PDF and CSV files in the app go through the share sheet; there is no Print button on a phone app yet.
+- Downloaded PDF and CSV files in the app go through the share sheet; there is no Print button in the phone app (share the PDF to a print service instead).
 - Forgotten passwords are reset by the Admin; there is no email reset.
 - Rupees only.
-- The Admin's overview adds up the records of all owners. There is no owner filter yet.
-- Budgets are always measured on the current month.
-- Yield per acre converts kg and tonnes to quintals; harvests recorded in bags are left out of it.
+- Without an owner chosen, the Admin's overview adds up the records of all owners (the Owner list narrows it to one).
+- The list columns "Spent this month" and "Used" on the Budgets page always show the current month; the panel below the list shows any month.
+- Yield per acre converts kg, tonnes and bags (using the bag weight you enter) to quintals.
 - Loan interest is part of farm cost on the overview but is not assigned to a crop season.
 - A table PDF holds up to 1000 rows and CSV up to 5000; narrow the period for more.
-- Needs attention messages are in English.
-- Rent is billed for whole months. A lease that starts or ends mid-month is not split.
-- Generate dues skips ended leases. Bill a final month before Move out, or add it with Add other dues.
-- Credit purchases are paid down on the expense itself; there is no separate dealer statement yet.
+- Part-month rent is charged by the day (days occupied / days in the month). Generate dues does this for the month a lease starts. For the last month, tick "Bill the days of the last month" in Move out, because Generate dues skips ended leases.
+- Credit purchases are paid down on the expense itself (Pay credit); the Dealer statement shows what is owed to each dealer.
+- Offline entry (adding records without a signal), password reset by SMS or email and photo or voice entry are not built. They need a design decision or a paid service.
 
 ## 12. Not planned
 

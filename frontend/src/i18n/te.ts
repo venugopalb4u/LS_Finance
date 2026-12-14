@@ -79,5 +79,23 @@ const te: Record<string, string> = {
   'Cannot reach the server. Check your connection': 'సర్వర్‌ను చేరలేకపోతున్నాం. మీ కనెక్షన్ చూడండి', Retry: 'మళ్లీ ప్రయత్నించు',
   'Server address': 'సర్వర్ చిరునామా', 'Enter the server address first': 'ముందుగా సర్వర్ చిరునామా ఇవ్వండి',
   'Enter the server address, for example http://192.168.0.105:8100': 'సర్వర్ చిరునామా ఇవ్వండి, ఉదా. http://192.168.0.105:8100',
+  // owner filter, budgets, dealers, part-month rent, bags
+  'All owners': 'అన్ని యజమానులు', 'How each budget stands': 'ప్రతి బడ్జెట్ పరిస్థితి', 'Previous month': 'గత నెల', 'Next month': 'తర్వాతి నెల',
+  'No budgets set yet. Add one above.': 'ఇంకా బడ్జెట్లు లేవు. పైన ఒకటి జోడించండి.', 'Budget used': 'వాడిన బడ్జెట్',
+  'Dealer statement': 'డీలర్ ఖాతా', 'Credit purchases': 'అప్పు కొనుగోళ్లు', Bought: 'కొన్నది', Owed: 'బాకీ', 'Still owed': 'ఇంకా బాకీ', Dealer: 'డీలర్',
+  'No credit purchases yet. Tick "Bought on credit" when adding an expense.': 'ఇంకా అప్పు కొనుగోళ్లు లేవు. ఖర్చు జోడించేటప్పుడు "అప్పుపై కొన్నది" టిక్ చేయండి.',
+  'Use Pay credit on the expense to record a payment.': 'చెల్లింపు నమోదుకు ఖర్చుపై "అప్పు చెల్లించు" వాడండి.',
+  'Bill the days of the last month': 'చివరి నెలలోని రోజులకు బిల్లు వేయండి',
+  'Charges rent and maintenance only for the days up to the move-out date. Leave it off if that month is already billed.': 'ఖాళీ చేసే తేదీ వరకు ఉన్న రోజులకు మాత్రమే అద్దె, నిర్వహణ వసూలు చేస్తుంది. ఆ నెల ఇప్పటికే బిల్లు చేసి ఉంటే టిక్ చేయవద్దు.',
+  'Last month (days up to move-out)': 'చివరి నెల (ఖాళీ చేసే వరకు రోజులు)',
+  'Weight of one bag (kg)': 'ఒక బస్తా బరువు (కిలోలు)', 'Only when the unit is Bag, so the yield per acre can be worked out': 'యూనిట్ బస్తా అయితేనే, ఎకరాకు దిగుబడి లెక్కించడానికి',
+  'Credit due': 'బాకీ అప్పు',
+  // phone app
+  'This phone': 'ఈ ఫోన్', 'Lock the app with fingerprint, face or screen lock': 'వేలిముద్ర, ముఖం లేదా స్క్రీన్ లాక్‌తో యాప్‌ను లాక్ చేయండి',
+  'Daily reminder at 9 am when something needs attention': 'ఏదైనా గమనించాల్సి ఉంటే రోజూ ఉదయం 9కి రిమైండర్',
+  'Set a fingerprint or screen lock on this phone first': 'ముందుగా ఈ ఫోన్‌లో వేలిముద్ర లేదా స్క్రీన్ లాక్ పెట్టండి',
+  'Allow notifications for LS Finance in the phone settings': 'ఫోన్ సెట్టింగ్స్‌లో LS Finance నోటిఫికేషన్లను అనుమతించండి',
+  'The lock asks again after you have been away from the app for a minute.': 'యాప్ నుండి ఒక నిమిషం దూరంగా ఉంటే లాక్ మళ్లీ అడుగుతుంది.',
+  'things need your attention': 'విషయాలు మీ దృష్టి కోరుతున్నాయి', 'Open LS Finance': 'LS Finance తెరవండి', 'The app is locked.': 'యాప్ లాక్ చేయబడింది.', Unlock: 'అన్‌లాక్',
 };
 export default te;

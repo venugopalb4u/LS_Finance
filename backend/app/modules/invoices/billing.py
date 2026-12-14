@@ -1,5 +1,5 @@
 """Money rules for invoices, payments, advances and rent generation."""
-from datetime import date
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from app.core.db import insert, many, one, update
@@ -150,10 +150,41 @@ def rent_for(lease: dict, period_start: date) -> Decimal:
     return money(Decimal(lease["rent"]) * factor)
 
 
-def charge_items(charge: dict) -> list[dict]:
+def charge_items(charge: dict, days: tuple[int, int] | None = None) -> list[dict]:
+    """Invoice lines of a month's charge. For part of a month, `days` = (days occupied, days in month) is shown on rent and maintenance."""
     month = date.fromisoformat(charge["period"] + "-01").strftime("%b %Y")
+    note = f" ({days[0]} of {days[1]} days)" if days else ""
     parts = (("rent", "Rent"), ("maintenance", "Maintenance"), ("electricity", "Electricity"), ("water", "Water"), ("other", "Other charges"))
-    return [{"description": f"{label} - {month}", "quantity": 1, "rate": charge[key]} for key, label in parts if charge[key] and charge[key] > 0]
+    return [{"description": f"{label} - {month}" + (note if key in ("rent", "maintenance") else ""), "quantity": 1, "rate": charge[key]}
+            for key, label in parts if charge[key] and charge[key] > 0]
+
+
+def bill_month(db, lease: dict, start: date, first: date, last: date) -> int:
+    """Bills one month of a lease. `first` to `last` are the days the tenant has the flat in that month; a part month is charged by the day."""
+    nxt = date(start.year + start.month // 12, start.month % 12 + 1, 1)
+    total = (nxt - start).days
+    days = (last - first).days + 1
+    factor = Decimal(days) / Decimal(total)
+    partial = days < total
+    charge = {"owner_id": lease["owner_id"], "lease_id": lease["id"], "period": start.strftime("%Y-%m"),
+              "rent": money(rent_for(lease, start) * factor) if partial else rent_for(lease, start),
+              "maintenance": money(Decimal(lease["maintenance"]) * factor) if partial else lease["maintenance"],
+              "electricity": 0, "water": 0, "other": 0, "due_date": start.replace(day=lease["due_day"])}
+    invoice_id = create_invoice(db, "rent", lease["owner_id"], min(date.today(), charge["due_date"]), charge["due_date"],
+                                lease["tenant"], lease["mobile"], charge_items(charge, (days, total) if partial else None), lease_id=lease["id"])
+    insert(db, "rent.rent_charges", {**charge, "invoice_id": invoice_id})
+    apply_advance(db, lease["id"], invoice_id)
+    return invoice_id
+
+
+def bill_final_days(db, lease_id: int, move_out: date) -> bool:
+    """At move out: bills the days of the last month up to the move-out date, unless that month is already billed."""
+    lease = one(db, "SELECT l.*, t.name AS tenant, t.mobile FROM rent.leases l JOIN rent.tenants t ON t.id = l.tenant_id WHERE l.id = %s", (lease_id,))
+    month = move_out.replace(day=1)
+    if move_out < lease["start_date"] or one(db, "SELECT 1 FROM rent.rent_charges WHERE lease_id = %s AND period = %s", (lease_id, month.strftime("%Y-%m"))):
+        return False
+    bill_month(db, lease, month, max(lease["start_date"], month), move_out)
+    return True
 
 
 def generate_dues(db, owners: list[int] | None, period: str) -> dict:
@@ -167,12 +198,8 @@ def generate_dues(db, owners: list[int] | None, period: str) -> dict:
         if one(db, "SELECT 1 FROM rent.rent_charges WHERE lease_id = %s AND period = %s", (lease["id"], period)):
             skipped += 1
             continue
-        charge = {"owner_id": lease["owner_id"], "lease_id": lease["id"], "period": period, "rent": rent_for(lease, start),
-                  "maintenance": lease["maintenance"], "electricity": 0, "water": 0, "other": 0, "due_date": start.replace(day=lease["due_day"])}
-        invoice_id = create_invoice(db, "rent", lease["owner_id"], min(date.today(), charge["due_date"]), charge["due_date"],
-                                    lease["tenant"], lease["mobile"], charge_items(charge), lease_id=lease["id"])
-        insert(db, "rent.rent_charges", {**charge, "invoice_id": invoice_id})
-        apply_advance(db, lease["id"], invoice_id)
+        # a lease that starts or ends part-way through the month is charged for its days only
+        bill_month(db, lease, start, max(lease["start_date"], start), min(lease["end_date"] or nxt - timedelta(days=1), nxt - timedelta(days=1)))
         created += 1
     return {"created": created, "skipped": skipped}
 
