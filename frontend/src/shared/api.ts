@@ -9,7 +9,9 @@ export const serverAddress = {
   get: () => localStorage.getItem('lsf_server') ?? '',
   set: (v: string) => localStorage.setItem('lsf_server', v.trim().replace(/\/+$/, '').replace(/\/api(\/v1)?$/, '')),
 };
-const base = () => (isApp ? serverAddress.get() : '');
+// On the web this is empty (same site) unless the build sets VITE_API_URL, as it does on Azure Static Web Apps where the API is on another address.
+const WEB_API = (((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_URL) ?? '').replace(/\/+$/, '');
+const base = () => (isApp ? serverAddress.get() : WEB_API);
 
 
 export const token = {
