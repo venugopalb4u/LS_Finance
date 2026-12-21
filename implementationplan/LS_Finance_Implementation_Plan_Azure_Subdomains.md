@@ -12,7 +12,7 @@ A static web app only serves the built website. Each app's **API and database** 
 | LS Schools | https://schools.venustechnosoft.com | Frontend live. Backend not hosted yet, so the site shows its login page but cannot sign in. |
 | LS Hospitals | https://hospitals.venustechnosoft.com | Frontend live. Backend not hosted yet, so the site shows its login page but cannot sign in. |
 | LS Finance | https://finance.venustechnosoft.com | Frontend live. Backend not hosted yet, so the site shows its login page but cannot sign in. |
-| LS Stocks | https://stox.venustechnosoft.com | Frontend live. Backend not hosted yet and the app has no login, so it must not be given a public backend address until a login exists. |
+| LS Stocks | https://stox.venustechnosoft.com | Frontend live. The app now has its own sign-in. Backend not hosted yet. |
 
 Last updated: 21 December 2026.
 
@@ -191,7 +191,7 @@ Moving between hosts is easy if each app is run with Docker and its settings are
 - Set each backend's CORS list to its own subdomain only. Never use `*` in production.
 - HTTPS only. Azure provides the certificates for the websites; the backend host must provide its own.
 - Hospitals (patient records), Schools (student records) and Finance (financial records) need strong passwords, backups and access control before real data is entered.
-- LS Stocks has no login yet: keep its backend private until one exists.
+- LS Stocks signs users in with its own accounts (hashed passwords, signed tokens, slowed-down guessing). Keep `AUTH_REQUIRED` on for any server reachable from the internet and use a long password.
 
 ## Maintenance and adding another app
 
