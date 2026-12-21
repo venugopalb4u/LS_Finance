@@ -20,7 +20,8 @@ from app.records import actions, engine, shared as _shared_rules  # noqa: F401
 DOCS_DIR = BACKEND_DIR.parent / "docs"
 WEB_DIR = BACKEND_DIR.parent / "frontend" / "dist"
 DOCS = (("PROJECT_REPORT", "Project Report"), ("USER_GUIDE", "User Guide"), ("USE_CASES", "Use Cases"),
-        ("WORKFLOWS", "Workflows"), ("DATA_MODEL", "Data Model"))
+        ("WORKFLOWS", "Workflows"), ("DATA_MODEL", "Data Model"),
+        ("IMPLEMENTATION_AND_DEPLOYMENT", "Implementation & Deployment"))
 
 
 @asynccontextmanager
