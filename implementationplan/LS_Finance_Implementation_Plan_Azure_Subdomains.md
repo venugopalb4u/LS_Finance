@@ -12,9 +12,9 @@ A static web app only serves the built website. Each app's **API and database** 
 | LS Schools | https://schools.venustechnosoft.com | Frontend live. Backend not hosted yet, so the site shows its login page but cannot sign in. |
 | LS Hospitals | https://hospitals.venustechnosoft.com | Frontend live. Backend not hosted yet, so the site shows its login page but cannot sign in. |
 | LS Finance | https://finance.venustechnosoft.com | Frontend live. Backend not hosted yet, so the site shows its login page but cannot sign in. |
-| LS Stocks | https://stox.venustechnosoft.com | Frontend live. The app now has its own sign-in. Backend not hosted yet. |
+| LS Stocks | https://stox.venustechnosoft.com | Live. Website on Azure Static Web Apps, API on Azure Container Apps, database on Neon PostgreSQL. Own sign-in with emailed password reset. |
 
-Last updated: 21 December 2026.
+Last updated: 22 December 2026.
 
 ## How the pieces fit together
 
@@ -24,7 +24,7 @@ Last updated: 21 December 2026.
 | DNS | One **CNAME** record per app (`name` pointing at the app's `azurestaticapps.net` address). The existing `www`, `MX` and Google verification records belong to the company website and email and must not be changed. | Squarespace > Domains > DNS Settings > Custom records |
 | Website hosting | One free **Azure Static Web App** per app. It serves the built files from a global network and issues and renews the HTTPS certificate for the subdomain. | Azure resource group `ls-nursery-rg`, plan Free, region East Asia |
 | Build and deploy | A **GitHub Actions** workflow in each repository builds the frontend and uploads it. A deployment token authorises the upload. | `.github/workflows/` in each repo; token stored as a GitHub secret |
-| API and database | Separate from the website. Nursery: Azure Container Apps + Neon PostgreSQL. The other four: not hosted yet. | See *Backend hosting* |
+| API and database | Separate from the website. Nursery and Stocks: Azure Container Apps + Neon PostgreSQL. The other three: not hosted yet. | See *Backend hosting* |
 
 Request flow for a visitor: browser asks DNS for the subdomain, DNS answers with the Azure address (CNAME), Azure returns the website over HTTPS, and the website then calls the API address that was baked in at build time.
 
@@ -159,12 +159,12 @@ jobs:
 - When it is hosted: set the repository variable `API_URL` to its address, and set `CORS_ORIGINS=https://finance.venustechnosoft.com` in the backend's environment.
 - This app holds financial records. Before real data goes in: HTTPS only, restricted CORS, nightly database backups.
 
-**Where the backends will run.** Not decided for four apps. Rough monthly costs (approximate, check the provider's pricing before deciding):
+**Where the backends will run.** Decided for Nursery and Stocks; not for the other three. Rough monthly costs (approximate, check the provider's pricing before deciding):
 
 | Option | Approx. cost | Notes |
 |---|---|---|
 | One VPS running Docker Compose (Postgres + all APIs + Caddy for HTTPS) | about $5 to $25 | Cheapest. Hetzner (Singapore) about 5 EUR; DigitalOcean Bangalore, Vultr, AWS Lightsail Mumbai about $20 to $24 for 4 GB. You do backups and updates. Best fit for Stocks (WebSockets, scanner). |
-| Azure Container Apps + Neon Postgres (what Nursery uses) | free tier, then usage | Scales to zero, so first request is slow. Same pattern for the three Python apps (needs a Dockerfile and a deploy workflow). |
+| Azure Container Apps + Neon Postgres (what Nursery and Stocks use) | free tier, then usage | Scales to zero, so first request is slow. Same pattern for the other Python apps: copy LS Stocks' `backend/Dockerfile`, `.github/workflows/deploy-backend.yml` and `deploy/setup-container-app.ps1`, then change the names. |
 | Google Cloud Run + Cloud SQL | about $10 to $15 | Pay per use for the API; the database is the main cost. |
 
 Moving between hosts is easy if each app is run with Docker and its settings are in environment variables: restore a `pg_dump`, start the stack, change the DNS record (use a short TTL before the move).
@@ -183,6 +183,27 @@ Moving between hosts is easy if each app is run with Docker and its settings are
 | Refreshing a page gives 404 | `staticwebapp.config.json` missing from `frontend/public` | Add it and redeploy |
 | First request after idle is slow (Nursery) | Neon database autosuspend and Container Apps scale-to-zero | Raise autosuspend delay, or schedule a keep-warm ping |
 | Changed code but the site is unchanged | The workflow only runs when `frontend/` changes, or the run failed | Check the Actions tab; run the workflow manually |
+
+**Backend, database and email problems** (found while putting LS Stocks online; they apply to the other apps too):
+
+| What you see | Cause | Fix |
+|---|---|---|
+| The website loads but nothing works; requests go to the site's own address | No backend was hosted, and `API_URL` was not set | Host the API (Container Apps), set the repository variable `API_URL`, re-run the website workflow |
+| `az` is *not recognized* in the VS Code terminal right after installing the Azure CLI | The terminal was opened before the install, so its PATH is old | Close the terminal tab (or restart VS Code) and open a new one; check with `az version` |
+| `az login` works but the next command fails with *AADSTS50076 ... you must use multi-factor authentication* | The sign-in did not complete the MFA step for this directory | `az logout`, then `az login --use-device-code --tenant <tenant id>` and approve MFA in the browser; check with `az group list` |
+| A PowerShell script stops with *RemoteException* on a harmless Azure CLI warning | Windows PowerShell turns text on stderr into an error when it is redirected (`2>$null`) and errors are set to Stop | Run existence checks inside a helper that relaxes `$ErrorActionPreference`, and test `$LASTEXITCODE` |
+| Script ran, but the Container App had no settings or secrets | `az ... -o tsv` prints the word *None* when a query finds nothing, and the script read that as *exists*; the later settings step failed quietly | Treat *None* as empty and stop when the settings command fails; set the missing values with `az containerapp secret set` and `az containerapp update --set-env-vars` |
+| Browser: *Disallowed CORS origin* (preflight returns 400) | `CORS_ORIGINS` was not set on the Container App | Set `CORS_ORIGINS=https://<subdomain>.venustechnosoft.com` and wait for the new revision to run |
+| Deploy step: *Failed to provision revision ... image is invalid* | The image package on GitHub Container Registry is private, so Azure cannot pull it | GitHub > Packages > the image > Package settings > Change visibility > Public (the image holds code only; secrets live in Azure) |
+| Git Bash turns `/tmp/x` in an `az` command into `C:/Users/...` | MSYS path conversion rewrites Unix-looking arguments | Set `MSYS_NO_PATHCONV=1`, or run the command from PowerShell |
+| Tables landed in `public`, or the schema is ignored, on Neon | Neon's pooled connection ignores the `search_path` startup option | Qualify tables with the schema in the code (SQLAlchemy `schema_translate_map`) instead of setting `search_path` |
+| Tests sent a real email after Gmail settings were added to `.env` | The settings loader reads `backend/.env`, tests included | In the test setup blank `SMTP_*` and `WHATSAPP_*` in the environment so tests never send |
+| The bounce *550 5.7.26 Your email has been blocked because the sender is unauthenticated* when mailing a Gmail address | The domain had no SPF or DKIM record | Add TXT `@` = `v=spf1 include:_spf.google.com ~all`, TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:<admin address>`, and start DKIM in Admin console > Apps > Google Workspace > Gmail > Authenticate email; wait for DNS, then re-test (the message's *Show original* page lists SPF / DKIM / DMARC) |
+| *Show original* of a mail to your own Workspace address shows no SPF or DKIM lines | Mail inside one Workspace is not authenticated like outside mail | Test by sending to an outside address (a Gmail account) instead |
+| Gmail asks to verify a *Send mail as* alias | Aliases are added in the Admin console but Gmail still lists senders itself | Click Send Verification; the message arrives in the same mailbox; click its link |
+| No *App passwords* page in the Google account | 2-Step Verification is off or not allowed by the admin | Turn on 2-Step Verification (Admin console > Security > Authentication > 2-step verification must allow it) |
+| *Email is not set up on this server* (503) on Forgot password | `SMTP_HOST`, `SMTP_USER` or `SMTP_PASSWORD` is missing where the backend runs | Set all three (locally in `backend/.env`, on Azure as a secret and settings) and restart the backend |
+| Sign-in text boxes are invisible | The box colour matched the page and the border was too faint | Give inputs the field colour, a 1.5 px border and a focus ring (fixed in `App.css`) |
 
 ## Security notes
 
