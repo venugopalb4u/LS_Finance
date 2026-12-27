@@ -31,6 +31,7 @@ On an overview or Reports page, the **Owner** list (shown when you may see more 
 - **Add** creates a record. Fields marked * are required.
 - Type in **Search** to find a name, crop or building.
 - Choose **Day, Month, Quarter, Year** or a date range, and use the arrows to move.
+   The **Dashboard** tab on the same page shows one month at a glance: totals, the biggest category, spending by category beside a second month you choose to compare with (the previous month unless you pick another or "No comparison"), budget limits, and every entry of the month largest first. Farm and Rent have the same under **Overview > Month comparison**. PDF and CSV give the category table.
 - The pencil edits, the bin cancels or deletes, the paper clip attaches a bill photo.
 - **Print** prints, **PDF** downloads a PDF and **CSV** downloads a file for Excel, each with every matching row.
 

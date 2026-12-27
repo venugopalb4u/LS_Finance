@@ -62,6 +62,7 @@ Each user opens only the modules and pages that the Admin has permitted, and see
 
 ### Owner filter, budgets, dealers and part-month rent
 - **Owner list** on every module overview and on Reports (shown when you may see more than one owner): narrows the figures to one owner. A person who may not see that owner gets zeros, never someone else's numbers.
+- **Month dashboard and comparison**: Personal has a **Dashboard** tab on the Budgets page; Farm and Rent have **Month comparison** on their Overview. One month is shown against a second month of your choice (default: the previous month): totals, biggest category, grouped bars by category with the budget limit marked (Personal), and the month's entries largest first. One endpoint serves all three modules: `GET /month-dashboard/{module}?month=&compare=&owner=`, behind the same page permission and owner scope as the overview.
 - **Budgets for any month**: the panel under the Budgets list shows each category's limit, spending and percentage for the month you choose (arrows move month by month). The overview's "Budget used" follows the chosen period: a quarter counts three months of limit.
 - **Bag harvests**: enter the weight of one bag; yield per acre then includes bags.
 - **Dealer statement** (Farm Expenses): each dealer's credit purchases, payments and amount still owed, with each purchase, PDF and CSV.
@@ -205,7 +206,7 @@ Before putting it on the internet (phase 7): use HTTPS, set a strong database pa
 
 ## 10. Testing
 
-Automated API tests cover refusal of pages without permission, data ownership and sharing, immediate permission changes, Admin protection, password change and lockout, balances and transfers, loans, period boundaries, repeating entries, farm credit and sales, the rent cycle with advance and deposit, invoice cancellation, dashboards, reports, search, attachments and Excel import, the owner filter, budgets for any month, bag yields, part-month rent, the move-out last-month bill and the dealer statement (31 tests). The website is type-checked and built.
+Automated API tests cover refusal of pages without permission, data ownership and sharing, immediate permission changes, Admin protection, password change and lockout, balances and transfers, loans, period boundaries, repeating entries, farm credit and sales, the rent cycle with advance and deposit, invoice cancellation, dashboards, reports, search, attachments and Excel import, the owner filter, budgets for any month, bag yields, part-month rent, the move-out last-month bill and the dealer statement and the month dashboard (32 tests). The website is type-checked and built.
 
 Personal use cases P1 to P6, farm use cases F1 to F4, rent use cases R1 to R5, the invoice popup, Home, search, reports, exports and Excel import have been run through the screens in a browser at desktop and phone widths.
 

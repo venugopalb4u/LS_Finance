@@ -6,13 +6,15 @@ import { api } from '../../shared/api';
 import { levelOf, linkFor, pathFor, useApp } from '../../shared/app';
 import Checklist from '../../shared/components/Checklist';
 import Dashboard from '../../shared/components/Dashboard';
+import MonthDashboard from '../../shared/components/MonthDashboard';
 import PageTitle from '../../shared/components/PageTitle';
 import Panel from '../../shared/components/Panel';
+import Tabs from '../../shared/components/Tabs';
 import { day, rupees } from '../../shared/format';
 
 type Row = Record<string, any>;
 
-export default function Overview() {
+function OverviewTab() {
   const { t, me, meta } = useApp();
   const navigate = useNavigate();
   const [seasons, setSeasons] = useState<Row[]>([]);
@@ -59,6 +61,18 @@ export default function Overview() {
           </Panel>
         )}
       </Dashboard>
+    </>
+  );
+}
+
+/** The overview, and a month-by-month comparison of spending */
+export default function Overview() {
+  const { t } = useApp();
+  const [tab, setTab] = useState<'overview' | 'months'>('overview');
+  return (
+    <>
+      <Tabs tabs={[{ key: 'overview', label: t('Overview') }, { key: 'months', label: t('Month comparison') }]} active={tab} onChange={setTab} />
+      {tab === 'overview' ? <OverviewTab /> : <><h1 className="m-0 mb-3 hidden text-2xl font-bold sm:block">{t('Farm')} · {t('Month comparison')}</h1><MonthDashboard module="farm" /></>}
     </>
   );
 }

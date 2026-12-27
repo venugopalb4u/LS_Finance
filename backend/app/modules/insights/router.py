@@ -199,6 +199,51 @@ def budget_status(month: str, db: DB, user: CurrentUser, owner: int | None = Non
     return [{"name": r["name"], "limit": float(r["monthly_limit"]), "spent": float(r["spent"]), "used_pct": round(100 * float(r["spent"]) / float(r["monthly_limit"]))} for r in found]
 
 
+def _month(text: str) -> date:
+    try:
+        return date.fromisoformat(f"{text}-01")
+    except ValueError:
+        raise HTTPException(422, "Month must look like 2026-12")
+
+
+@router.get("/month-dashboard/{module}")
+def month_dashboard(module: str, month: str, db: DB, user: CurrentUser, compare: str = "", owner: int | None = None):
+    """One month's spending by category, with an optional second month beside it. Personal also carries each category's budget limit."""
+    if module not in ("personal", "farm", "rent"):
+        raise HTTPException(404, "Unknown dashboard")
+    user.require("personal.budgets" if module == "personal" else f"{module}.overview")
+    first = _month(month)
+    months = [first.strftime("%Y-%m")] + ([_month(compare).strftime("%Y-%m")] if compare else [])
+    token = _only.set(owner)
+    try:
+        rows = grouped(db, user, module, f"SELECT COALESCE(c.name, 'No category') AS name, to_char(t.txn_date, 'YYYY-MM') AS m, sum(t.amount) AS v, count(*) AS n "
+                                         f"FROM {module}.transactions t LEFT JOIN {module}.categories c ON c.id = t.category_id "
+                                         f"WHERE {{t_own}} AND NOT t.is_cancelled AND t.kind = 'expense' AND to_char(t.txn_date, 'YYYY-MM') = ANY(%s) GROUP BY 1, 2", (months,))
+        limits = {}
+        if module == "personal":
+            where, scoped = _scope(user, "personal", "b")
+            for r in many(db, f"SELECT c.name, sum(b.monthly_limit) AS v FROM personal.budgets b JOIN personal.categories c ON c.id = b.category_id WHERE {where} GROUP BY c.name", scoped):
+                limits[r["name"]] = float(r["v"])
+        entries = grouped(db, user, module, f"SELECT t.id, t.txn_date, COALESCE(NULLIF(t.party, ''), NULLIF(t.note, ''), '-') AS details, t.note, "
+                                            f"COALESCE(c.name, 'No category') AS category, t.amount FROM {module}.transactions t LEFT JOIN {module}.categories c ON c.id = t.category_id "
+                                            f"WHERE {{t_own}} AND NOT t.is_cancelled AND t.kind = 'expense' AND to_char(t.txn_date, 'YYYY-MM') = %s ORDER BY t.amount DESC, t.id LIMIT 300", (months[0],))
+    finally:
+        _only.reset(token)
+    cats: dict[str, dict] = {}
+    totals = {m: {"month": m, "spent": 0.0, "entries": 0} for m in months}
+    for r in rows:
+        c = cats.setdefault(r["name"], {"name": r["name"], "a": 0.0, "b": 0.0, "limit": limits.get(r["name"])})
+        c["a" if r["m"] == months[0] else "b"] += float(r["v"])
+        totals[r["m"]]["spent"] += float(r["v"])
+        totals[r["m"]]["entries"] += r["n"]
+    for name, lim in limits.items():
+        cats.setdefault(name, {"name": name, "a": 0.0, "b": 0.0, "limit": lim})
+    limit = sum(limits.values()) if limits else None
+    return {"a": totals[months[0]], "b": totals[months[1]] if compare else None, "limit": limit,
+            "categories": sorted(cats.values(), key=lambda c: -(c["a"] + c["b"])),
+            "entries": [{"id": e["id"], "date": e["txn_date"].isoformat(), "details": e["details"], "note": e["note"], "category": e["category"], "amount": float(e["amount"])} for e in entries]}
+
+
 DEALER = "COALESCE(NULLIF(party, ''), 'No dealer name')"
 
 

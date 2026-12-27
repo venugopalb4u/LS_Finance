@@ -3,8 +3,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import { useApp } from '../../shared/app';
+import MonthDashboard from '../../shared/components/MonthDashboard';
 import OwnerFilter from '../../shared/components/OwnerFilter';
 import RecordPage from '../../shared/components/RecordPage';
+import Tabs from '../../shared/components/Tabs';
 import { rupees, today } from '../../shared/format';
 
 interface Row { name: string; limit: number; spent: number; used_pct: number }
@@ -49,5 +51,12 @@ function BudgetStatus() {
 }
 
 export default function Budgets() {
-  return <><RecordPage page="personal.budgets" /><BudgetStatus /></>;
+  const { t } = useApp();
+  const [tab, setTab] = useState<'budgets' | 'dashboard'>('budgets');
+  return (
+    <>
+      <Tabs tabs={[{ key: 'budgets', label: t('Budgets') }, { key: 'dashboard', label: t('Dashboard') }]} active={tab} onChange={setTab} />
+      {tab === 'budgets' ? <><RecordPage page="personal.budgets" /><BudgetStatus /></> : <><h1 className="m-0 mb-3 hidden text-2xl font-bold sm:block">{t('Budgets')} · {t('Dashboard')}</h1><MonthDashboard module="personal" /></>}
+    </>
+  );
 }

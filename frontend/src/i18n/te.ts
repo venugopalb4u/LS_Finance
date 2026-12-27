@@ -90,6 +90,11 @@ const te: Record<string, string> = {
   'Last month (days up to move-out)': 'చివరి నెల (ఖాళీ చేసే వరకు రోజులు)',
   'Weight of one bag (kg)': 'ఒక బస్తా బరువు (కిలోలు)', 'Only when the unit is Bag, so the yield per acre can be worked out': 'యూనిట్ బస్తా అయితేనే, ఎకరాకు దిగుబడి లెక్కించడానికి',
   'Credit due': 'బాకీ అప్పు',
+  // dashboards
+  Dashboard: 'డాష్‌బోర్డ్', 'Month comparison': 'నెలల పోలిక', 'Compare with': 'దీనితో పోల్చండి', 'No comparison': 'పోలిక వద్దు', 'Budget limit': 'బడ్జెట్ పరిమితి',
+  'Biggest category': 'అత్యధిక ఖర్చు విభాగం', entries: 'ఎంట్రీలు', 'Where the money went, by category': 'డబ్బు ఎక్కడికి వెళ్లింది, విభాగాల వారీగా',
+  'Every entry, largest first': 'అన్ని ఎంట్రీలు, పెద్దవి మొదట', 'No spending in this month': 'ఈ నెలలో ఖర్చు లేదు',
+  Filters: 'ఫిల్టర్లు',
   // phone app
   'This phone': 'ఈ ఫోన్', 'Lock the app with fingerprint, face or screen lock': 'వేలిముద్ర, ముఖం లేదా స్క్రీన్ లాక్‌తో యాప్‌ను లాక్ చేయండి',
   'Daily reminder at 9 am when something needs attention': 'ఏదైనా గమనించాల్సి ఉంటే రోజూ ఉదయం 9కి రిమైండర్',

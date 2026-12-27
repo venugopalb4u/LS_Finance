@@ -92,3 +92,28 @@ def test_dealer_statement(farmer, manager):
     assert (dealer["bought"], dealer["paid"], dealer["owed"]) == (1200, 400, 800)
     assert [e["owed"] for e in shown["entries"]] == [500, 300]
     manager.get("/dealer-statement", status=403)                  # no farm access
+
+
+def test_month_dashboard_compares_two_months(person, farmer, nobody):
+    food = category(person, "personal", "Education")
+    bank = person.add("personal.accounts", name="Dash bank", opening_balance=0)["id"]
+    person.add("personal.budgets", category_id=food, monthly_limit=3000)
+    person.add("personal.transactions", kind="expense", amount=400, account_id=bank, category_id=food, txn_date="2024-05-04", party="School")
+    person.add("personal.transactions", kind="expense", amount=900, account_id=bank, category_id=category(person, "personal", "Other Expense"), txn_date="2024-05-09", party="Unlabelled")
+    person.add("personal.transactions", kind="expense", amount=100, account_id=bank, category_id=food, txn_date="2024-04-20")
+    person.add("personal.transactions", kind="income", amount=5000, account_id=bank, category_id=category(person, "personal", "Salary"), txn_date="2024-05-10")                         # income is not spending
+    d = person.get("/month-dashboard/personal", params={"month": "2024-05", "compare": "2024-04"})
+    assert (d["a"]["spent"], d["a"]["entries"], d["b"]["spent"]) == (1300, 2, 100)
+    cats = {c["name"]: c for c in d["categories"]}
+    assert (cats["Education"]["a"], cats["Education"]["b"], cats["Education"]["limit"]) == (400, 100, 3000)
+    assert cats["Other Expense"]["a"] == 900 and cats["Other Expense"]["limit"] is None
+    assert [e["amount"] for e in d["entries"]] == [900, 400]                                  # largest first, this month only
+    alone = person.get("/month-dashboard/personal", params={"month": "2024-05"})
+    assert alone["b"] is None
+    person.get("/month-dashboard/personal", params={"month": "2026-13"}, status=422)
+    person.get("/month-dashboard/personal", params={"month": "2024-05", "compare": "nope"}, status=422)
+    person.get("/month-dashboard/nowhere", params={"month": "2024-05"}, status=404)
+    # farm has no budgets; people without the page get nothing
+    farmer.get("/month-dashboard/farm", params={"month": "2024-05"})
+    nobody.get("/month-dashboard/personal", params={"month": "2024-05"}, status=403)
+    person.get("/month-dashboard/farm", params={"month": "2024-05"}, status=403)
