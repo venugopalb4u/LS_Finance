@@ -59,7 +59,8 @@ Request flow for a visitor: browser asks DNS for the subdomain, DNS answers with
 | Workflow | `.github/workflows/azure-static-web-apps-gray-dune-0cb28e800.yml` |
 | Deployment token secret | `AZURE_STATIC_WEB_APPS_API_TOKEN_GRAY_DUNE_0CB28E800` |
 | Build output deployed | `frontend/dist` (built in the workflow, not by Azure) |
-| Status | Frontend live. Backend not hosted yet, so the site shows its login page but cannot sign in. |
+| API | Azure Container App `ls-finance-api` (resource group `ls-finance-rg`), image `ghcr.io/venugopalb4u/ls_finance/ls-finance-api`, database on Neon |
+| Status | Frontend live. The API is set up by the files below; until `API_URL` is set and the setup script has run, sign-in fails with *405 Method Not Allowed* (the page then calls its own static host). |
 
 The API address comes from `base()` in `frontend/src/shared/api.ts`: the address typed on the phone app's login screen in the Android app, and on the web the build-time `VITE_API_URL` (empty means the page's own address). The GitHub Actions workflow sets `VITE_API_URL` from the repository variable `API_URL`.
 
@@ -155,16 +156,39 @@ jobs:
 
 ## Backend hosting (API and database)
 
-- The backend (FastAPI, Python) is **not hosted yet**. Until it is, the site loads but sign-in fails.
-- When it is hosted: set the repository variable `API_URL` to its address, and set `CORS_ORIGINS=https://finance.venustechnosoft.com` in the backend's environment.
-- This app holds financial records. Before real data goes in: HTTPS only, restricted CORS, nightly database backups.
+LS Finance uses the same approach as LS Stocks and LS Nursery: the website is on Azure Static Web Apps, the API runs as a Docker image on **Azure Container Apps**, and the data is on **Neon** PostgreSQL.
 
-**Where the backends will run.** Not decided for four apps. Rough monthly costs (approximate, check the provider's pricing before deciding):
+| File | Purpose |
+|---|---|
+| `backend/Dockerfile` | Builds the API image (python:3.12-slim, port 8000). The build context is the repository root so `docs/` is included. On start it runs `database/run_sql.py` (applies any new SQL scripts once) and then uvicorn. |
+| `.dockerignore` | Only `backend/` and `docs/` enter the image; `.env` and `.venv` never do. |
+| `.github/workflows/deploy-backend.yml` | On a push to `main` that changes `backend/` or `docs/`: builds the image, pushes it to ghcr.io, and updates the Container App with the new tag. |
+| `deploy/copy-local-to-neon.ps1` | One time: copies the local `LS_Finance` database (pg_dump and pg_restore) into an empty Neon database. The local database is only read. |
+| `deploy/setup-container-app.ps1` | One time: creates the Azure resources, stores the secrets in Azure, saves the GitHub secrets, runs the first build, sets the `API_URL` variable and rebuilds the website. |
+
+**First release (once, from the repository folder)**
+1. Create a free Neon project and an empty database named `LS_Finance`; copy its connection string.
+2. Install the Azure CLI and GitHub CLI, then `az login` and `gh auth login`.
+3. `$env:NEON_URL = Read-Host "Neon connection string"` then `.\deploy\copy-local-to-neon.ps1`.
+4. `$env:DATABASE_URL = $env:NEON_URL` then `.\deploy\setup-container-app.ps1`. When it asks, make the package `ls-finance-api` public in GitHub (Packages > Package settings). The image holds only program code; the secrets are in Azure.
+5. When the website rebuild finishes, open https://finance.venustechnosoft.com and sign in with your existing account.
+
+**Every release after that.** Push to `main`: `backend/` or `docs/` changes release the API, `frontend/` changes publish the website.
+
+**Settings in Azure** (not in the code): `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_NAME`, `DB_SSLMODE=require`, `DB_PASSWORD` and `JWT_SECRET` (both Azure secrets), `CORS_ORIGINS=https://finance.venustechnosoft.com`.
+
+**Limits and cautions**
+- The Container App scales to zero when idle (`-MinReplicas 0`), so the first request after a quiet period is slow. Use `-MinReplicas 1` for always on (a few USD a month).
+- Neon's free plan sleeps after 5 idle minutes and keeps only a short history. This is financial data: keep a regular backup. The in-app and `database\backup.py` backups need `pg_dump`, which is not in the API image, so run backups from the PC against Neon (`DB_HOST` and the other `DB_*` settings in `backend\.env`, with `DB_SSLMODE=require`).
+- The Android app asks for the server address on first start: enter the API address (`https://...azurecontainerapps.io`).
+- Restrict CORS, use HTTPS only (Azure provides it), and rotate `JWT_SECRET` only when you want everyone signed out.
+
+**Other options considered.** Rough monthly costs (approximate, check the provider's pricing before deciding):
 
 | Option | Approx. cost | Notes |
 |---|---|---|
 | One VPS running Docker Compose (Postgres + all APIs + Caddy for HTTPS) | about $5 to $25 | Cheapest. Hetzner (Singapore) about 5 EUR; DigitalOcean Bangalore, Vultr, AWS Lightsail Mumbai about $20 to $24 for 4 GB. You do backups and updates. Best fit for Stocks (WebSockets, scanner). |
-| Azure Container Apps + Neon Postgres (what Nursery uses) | free tier, then usage | Scales to zero, so first request is slow. Same pattern for the three Python apps (needs a Dockerfile and a deploy workflow). |
+| Azure Container Apps + Neon Postgres (what Nursery uses) | free tier, then usage | Scales to zero, so first request is slow. Same pattern for the three Python apps (needs a Dockerfile and a deploy workflow). LS Finance and LS Stocks now use it. |
 | Google Cloud Run + Cloud SQL | about $10 to $15 | Pay per use for the API; the database is the main cost. |
 
 Moving between hosts is easy if each app is run with Docker and its settings are in environment variables: restore a `pg_dump`, start the stack, change the DNS record (use a short TTL before the move).
@@ -175,6 +199,7 @@ Moving between hosts is easy if each app is run with Docker and its settings are
 |---|---|---|
 | Workflow fails: *Platform 'java' version '' is unsupported* | Azure's Oryx build found the Capacitor `android/` folder | Build in the workflow and set `skip_app_build: true` (see workflow section) |
 | Deploy step fails with an authorisation or token error | The repo secret is missing or its name does not match the workflow | Copy the token from *Manage deployment token* into a secret with the exact name from the table |
+| Sign-in shows *Something went wrong*; the browser console shows `POST /api/v1/auth/login 405 (Method Not Allowed)` | The website was built without `API_URL`, so it calls its own static host, which has no API | Run `deploy\setup-container-app.ps1`, or set the GitHub variable `API_URL` to the API address and re-run the website workflow |
 | `git push` rejected right after creating the app | Azure pushed its own workflow commit | `git pull --rebase` first |
 | Browser or antivirus: *invalid certificate name* | Custom domain not yet added/validated in Azure, so the default certificate is served | Add it under Custom domains and wait for Validated; reload |
 | Azure's Add button stays grey | DNS record not visible yet | Check the CNAME name has only the subdomain; wait a few minutes; reopen the panel |

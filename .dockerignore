@@ -1,0 +1,11 @@
+# Only backend/ and docs/ go into the API image.
+*
+!backend
+!docs
+backend/.env
+backend/.env.*
+backend/.venv
+backend/.pytest_cache
+backend/database/backups
+**/__pycache__
+**/*.pyc
